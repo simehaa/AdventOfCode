@@ -28,7 +28,7 @@ fn part1(input: &str) -> usize {
                 let y2 = y + (x2 - x);
                 // Just check, avoid large squares at bottom, that would go out of bounds
                 if y2 >= width {
-                    continue;
+                    break;
                 }
                 // check bottom left and bottom right
                 if grid[y2][x] == '#' && grid[y2][x2] == '#' {
