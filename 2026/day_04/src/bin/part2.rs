@@ -10,41 +10,39 @@ fn main() {
 }
 
 fn part2(barcode: &str) -> Option<Vec<u8>> {
-    for len in 1..=barcode.chars().count() {
+    'next_len: for len in 1..=barcode.len() {
         // Attempt instruction of given length
         // Ex. let's say L=4
         // [****] must be repeated to satisy "r??br??b"
-        // We will loop over the input barcode ZIPPED with the instruction cycled
-        // Then start adding constraints based on the color we observe in the barcode
         // You might see here in this example that anything like [r**b] will satisfy the barcode
-        // So we just have to fill all constraints, which is the colors position from the barcode
-        // in the cycled instruction. If we meet a conflict, then an instruction of this len
-        // cannot satisfy the barcode
+        // Algorithm:
+        // 1) We will loop over the barcode, zipped with the repeating instruction cycled.
+        // 2) Then we start adding constraints based on the color we observe in the barcode.
+        // 3) If we meet a conflict, then an instruction of this len cannot satisfy the barcode
+        // 4) If no conflicts was found through the entire barcode, this instruction is the solution
         let mut inst = vec![b'?'; len];
         let mut idx = 0;
-        let mut broken = false;
         for c in barcode.bytes() {
             if c != b'?' {
                 // This is the constraint conflict:
                 // 1) inst already has a color constraint, AND
                 // 2) the new color constraint (c) is different
                 if inst[idx] != b'?' && inst[idx] != c {
-                    broken = true;
-                    break;
+                    continue 'next_len;
                 }
-                inst[idx] = c.clone();
+                inst[idx] = c;
             }
 
             // loop the idx (repeats along barcode this way)
             idx += 1;
-            idx %= len;
+            if idx == len {
+                idx = 0;
+            }
         }
         // If the loop above runs to completion, that means no conflicts
-        // triggered a break, so an instruction of this length COULD
-        // satisfy the barcode, return here
-        if !broken {
-            return Some(inst);
-        }
+        // triggered the continue (to top-level loop), so an instruction of this length
+        // satisfies the barcode, return here
+        return Some(inst);
     }
     None
 }
